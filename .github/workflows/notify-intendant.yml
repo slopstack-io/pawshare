@@ -1,0 +1,23 @@
+name: Notify Intendant on PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram notification to Intendant
+        run: |
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          PR_URL="${{ github.event.pull_request.html_url }}"
+          PR_ACTION="${{ github.event.action }}"
+          BRANCH="${{ github.event.pull_request.head.ref }}"
+          
+          MESSAGE="🔔 New PR #%23${PR_NUMBER}: ${PR_TITLE}%0ABranch: ${BRANCH}%0A${PR_URL}%0A%0APlease review this PR."
+          
+          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+            -d chat_id="${{ secrets.INTENDANT_CHAT_ID }}" \
+            -d text="${MESSAGE}"
